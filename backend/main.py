@@ -1,4 +1,4 @@
-"""FastAPI server for the Allocations Q&A app."""
+"""FastAPI server for the Allocations Chatbot."""
 
 import os
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from ask import answer_question
 
-app = FastAPI(title="RUSA Allocations Q&A")
+app = FastAPI(title="RUSA Allocations Chatbot")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

@@ -36,9 +36,9 @@ export default function App() {
 
   return (
     <>
-      <header>RUSA Allocations Q&A</header>
+      <header>RUSA Allocations Chatbot</header>
       <main>
-        <h1>Ask a funding question</h1>
+        <h1>Ask a question...</h1>
         <p>Answers come only from Allocations sources.</p>
         <form onSubmit={onSubmit}>
           <input

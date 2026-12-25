@@ -1,7 +1,7 @@
 # RUSA Allocations source pack
 
 Captured: 2026-12-25
-Foundation for the Allocations Q&A app.
+Foundation for the Allocations Chatbot.
 
 ## PDFs provided locally
 
@@ -12,7 +12,7 @@ Foundation for the Allocations Q&A app.
 - Special Events Funding Authorization Act of 2025.pdf
 - RUSA Constitution  as of Oct 2020.pdf
 
-The Special Events Report is kept in this folder but not used by the Q&A app, because it contains club contact emails.
+The Special Events Report is kept in this folder but not used by the chatbot, because it contains club contact emails.
 
 ## Website pages pulled from rusa.rutgers.edu
 
