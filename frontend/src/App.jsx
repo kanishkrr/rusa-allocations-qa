@@ -38,30 +38,30 @@ export default function App() {
     <>
       <header>RUSA Allocations Q&A</header>
       <main>
-      <h1>Ask a funding question</h1>
-      <p>Answers come only from Allocations sources.</p>
-      <form onSubmit={onSubmit}>
-        <input
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="What is SABO?"
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? "Asking..." : "Ask"}
-        </button>
-      </form>
-      {error && <p className="error">{error}</p>}
-      {answer && (
-        <section>
-          <h2>Answer</h2>
-          <p>{answer}</p>
-          {sources.length > 0 && !answer.startsWith("I do not know") && (
-            <p className="sources">
-              Sources: {sources.map((item) => item.label).join(" · ")}
-            </p>
-          )}
-        </section>
-      )}
+        <h1>Ask a funding question</h1>
+        <p>Answers come only from Allocations sources.</p>
+        <form onSubmit={onSubmit}>
+          <input
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="What is SABO?"
+          />
+          <button type="submit" disabled={loading}>
+            {loading ? "Asking..." : "Ask"}
+          </button>
+        </form>
+        {error && <p className="error">{error}</p>}
+        {answer && (
+          <section>
+            <h2>Answer</h2>
+            <p>{answer}</p>
+            {sources.length > 0 && (
+              <p className="sources">
+                Sources: {sources.map((item) => item.label).join(" · ")}
+              </p>
+            )}
+          </section>
+        )}
       </main>
     </>
   );

@@ -1,7 +1,5 @@
 """Build and search a simple embedding index over the source chunks."""
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 
@@ -50,7 +48,7 @@ def build_index() -> None:
     print(f"indexed {len(chunks)} chunks -> {EMBEDDINGS_PATH.relative_to(ROOT)}")
 
 
-def search(query: str, k: int = 3) -> list[tuple[float, dict]]:
+def search(query: str, k: int = 5) -> list[tuple[float, dict]]:
     chunks = load_chunks()
     embeddings = load_embeddings()
     model = load_model()

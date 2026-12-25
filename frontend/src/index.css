@@ -15,11 +15,6 @@ header {
   font-size: 20px;
 }
 
-@media (max-width: 600px) {
-  form { flex-direction: column; }
-  h1 { font-size: 32px; }
-}
-
 main {
   max-width: 720px;
   margin: 0 auto;
@@ -65,3 +60,8 @@ button:disabled { opacity: 0.7; cursor: default; }
 
 .error { color: #c8102e; }
 .sources { font-size: 16px; color: #444; }
+
+@media (max-width: 600px) {
+  form { flex-direction: column; }
+  h1 { font-size: 32px; }
+}

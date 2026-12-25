@@ -10,8 +10,9 @@ Foundation for the Allocations Q&A app.
 - Updated Fall 2026 Budget Help Night Presentation.pdf
 - Fall 2026 Transparency Report.pdf
 - Special Events Funding Authorization Act of 2025.pdf
-- RUSA_Special_Events_Report.pdf
 - RUSA Constitution  as of Oct 2020.pdf
+
+The Special Events Report is kept in this folder but not used by the Q&A app, because it contains club contact emails.
 
 ## Website pages pulled from rusa.rutgers.edu
 
