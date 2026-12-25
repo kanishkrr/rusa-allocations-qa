@@ -49,3 +49,4 @@ def ask(payload: AskRequest) -> dict:
         return answer_question(question)
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    
