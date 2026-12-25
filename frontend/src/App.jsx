@@ -1,0 +1,68 @@
+import { useState } from "react";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
+
+export default function App() {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [sources, setSources] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    const text = question.trim();
+    if (!text || loading) return;
+    setLoading(true);
+    setError("");
+    setAnswer("");
+    setSources([]);
+    try {
+      const response = await fetch(`${API_URL}/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not get an answer.");
+      setAnswer(data.answer);
+      setSources(data.sources || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <>
+      <header>RUSA Allocations Q&A</header>
+      <main>
+      <h1>Ask a funding question</h1>
+      <p>Answers come only from Allocations sources.</p>
+      <form onSubmit={onSubmit}>
+        <input
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          placeholder="What is SABO?"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? "Asking..." : "Ask"}
+        </button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {answer && (
+        <section>
+          <h2>Answer</h2>
+          <p>{answer}</p>
+          {sources.length > 0 && !answer.startsWith("I do not know") && (
+            <p className="sources">
+              Sources: {sources.map((item) => item.label).join(" · ")}
+            </p>
+          )}
+        </section>
+      )}
+      </main>
+    </>
+  );
+}
