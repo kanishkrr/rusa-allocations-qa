@@ -5,7 +5,6 @@ const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 export default function App() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
-  const [sources, setSources] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -16,7 +15,6 @@ export default function App() {
     setLoading(true);
     setError("");
     setAnswer("");
-    setSources([]);
     try {
       const response = await fetch(`${API_URL}/ask`, {
         method: "POST",
@@ -26,7 +24,6 @@ export default function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not get an answer.");
       setAnswer(data.answer);
-      setSources(data.sources || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -39,7 +36,7 @@ export default function App() {
       <header>RUSA Allocations Chatbot</header>
       <main>
         <h1>Ask a question...</h1>
-        <p>Answers come only from Allocations sources.</p>
+        <p className="subtitle">Answers come only from Allocations sources.</p>
         <form onSubmit={onSubmit}>
           <input
             value={question}
@@ -54,16 +51,12 @@ export default function App() {
         {loading && <p className="loading">Checking Allocations sources...</p>}
         {answer && (
           <section className="answer">
-            <h2>Answer</h2>
+            <h2>Answer:</h2>
             <p>{answer}</p>
-            {sources.length > 0 && (
-              <p className="sources">
-                Sources: {sources.map((item) => item.label).join(" · ")}
-              </p>
-            )}
           </section>
         )}
       </main>
+      <footer>Questions? Email rusa.allocations@gmail.com</footer>
     </>
   );
 }

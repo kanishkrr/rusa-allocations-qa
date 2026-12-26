@@ -11,6 +11,18 @@ from index import search
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_SCORE = 0.35
+UNSURE = "I'm unsure, feel free to email rusa.allocations@gmail.com."
+FACT_RE = re.compile(
+    r"https?://[^\s)>\"]+"
+    r"|[\w.+-]+@[\w.-]+\.\w+"
+    r"|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+    r"\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b"
+    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b"
+    r"|\b\d{1,2}:\d{2}\s*(?:AM|PM)\b"
+    r"|\b(?:Spring|Fall)\s+\d{4}\s+[\w&'’ -]+Forms?\b"
+    r"|\bTreasurer\s*(?:&|and)\s*Officer Acknowledg(?:e)?ment Form\b",
+    re.I,
+)
 STOPWORDS = {
     "a", "an", "the", "is", "are", "do", "does", "i", "my", "for", "to", "of",
     "and", "or", "in", "on", "can", "be", "how", "what", "when", "why", "we",
@@ -23,7 +35,7 @@ If the sources do not answer the question, say: I'm unsure, feel free to email r
 
 Write a direct answer in 1 to 5 sentences.
 Start with the answer itself. Then add the useful details from the sources.
-Say each fact once. Copy dates, times, links, names, and acronyms exactly as the sources write them.
+Say each fact once. Copy dates, times, links, form names, and acronyms exactly as the sources write them. Do not shorten, reformat, or rename them.
 If two sources disagree, say so. Prefer the Allocations website and Funding Guidelines over training slides.
 Write only the answer. Do not add notes, lists, or a Sources line.
 """
@@ -51,7 +63,7 @@ def filter_hits(question: str, hits: list[tuple[float, dict]]) -> list[tuple[flo
     query_words = keywords(question)
     kept = [
         hit for i, hit in enumerate(hits)
-        if i == 0 or (hit[0] >= 0.42 and query_words & keywords(hit[1]["label"] + " " + hit[1]["text"]))
+        if i == 0 or (hit[0] >= MIN_SCORE and query_words & keywords(hit[1]["label"] + " " + hit[1]["text"]))
     ] or hits[:1]
     primary = [
         hit for hit in kept
@@ -88,12 +100,22 @@ def ask_model(question: str, hits: list[tuple[float, dict]]) -> str:
         raise RuntimeError("Gemini did not respond. Check the API key and try again.") from exc
 
 
+def answer_facts(answer: str) -> list[str]:
+    return [fact.rstrip(".,;:)").lower() for fact in FACT_RE.findall(answer)]
+
+
+def facts_copied(answer: str, hits: list[tuple[float, dict]]) -> bool:
+    source_text = "\n".join(chunk["text"] for _score, chunk in hits).lower()
+    return all(fact in source_text for fact in answer_facts(answer))
+
+
 def answer_question(question: str) -> dict:
-    hits = filter_hits(question, search(question, k=5))
-    sources = [{"source": chunk["source"], "label": chunk["label"]} for _score, chunk in hits]
+    hits = filter_hits(question, search(question, k=10))
     if not hits or hits[0][0] < MIN_SCORE:
-        return {
-            "answer": "I'm unsure, feel free to email rusa.allocations@gmail.com.",
-            "sources": [],
-        }
-    return {"answer": ask_model(question, hits), "sources": sources}
+        return {"answer": UNSURE}
+    answer = ask_model(question, hits)
+    if answer != UNSURE and not facts_copied(answer, hits):
+        answer = ask_model(question, hits)
+    if answer == UNSURE or not facts_copied(answer, hits):
+        return {"answer": UNSURE}
+    return {"answer": answer}
