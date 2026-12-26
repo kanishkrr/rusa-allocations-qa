@@ -51,8 +51,9 @@ export default function App() {
           </button>
         </form>
         {error && <p className="error">{error}</p>}
+        {loading && <p className="loading">Checking Allocations sources...</p>}
         {answer && (
-          <section>
+          <section className="answer">
             <h2>Answer</h2>
             <p>{answer}</p>
             {sources.length > 0 && (

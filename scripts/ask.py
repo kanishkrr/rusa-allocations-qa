@@ -19,7 +19,7 @@ STOPWORDS = {
 
 SYSTEM_PROMPT = """You answer questions from club officers about RUSA Allocations.
 Use only the sources provided with the question.
-If the sources do not answer the question, say you do not know and tell the user to email rusa.allocations@gmail.com.
+If the sources do not answer the question, say: I'm unsure, feel free to email rusa.allocations@gmail.com.
 
 Write a direct answer in 1 to 5 sentences.
 Start with the answer itself. Then add the useful details from the sources.
@@ -93,7 +93,7 @@ def answer_question(question: str) -> dict:
     sources = [{"source": chunk["source"], "label": chunk["label"]} for _score, chunk in hits]
     if not hits or hits[0][0] < MIN_SCORE:
         return {
-            "answer": "I do not know. The sources do not cover that. Email rusa.allocations@gmail.com.",
+            "answer": "I'm unsure, feel free to email rusa.allocations@gmail.com.",
             "sources": [],
         }
     return {"answer": ask_model(question, hits), "sources": sources}
