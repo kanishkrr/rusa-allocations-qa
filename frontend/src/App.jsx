@@ -5,6 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 export default function App() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [sources, setSources] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,6 +16,7 @@ export default function App() {
     setLoading(true);
     setError("");
     setAnswer("");
+    setSources([]);
     try {
       const response = await fetch(`${API_URL}/ask`, {
         method: "POST",
@@ -24,6 +26,7 @@ export default function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not get an answer.");
       setAnswer(data.answer);
+      setSources(data.sources || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -53,6 +56,9 @@ export default function App() {
           <section className="answer">
             <h2>Answer:</h2>
             <p>{answer}</p>
+            {sources.length > 0 && (
+              <p className="sources">Sources: {sources.join(" · ")}</p>
+            )}
           </section>
         )}
       </main>

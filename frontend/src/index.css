@@ -84,6 +84,11 @@ button:disabled { opacity: 0.7; cursor: default; }
 }
 
 .answer p { text-align: left; }
+.sources {
+  margin: 14px 0 0;
+  color: #666;
+  font-size: 16px;
+}
 
 footer {
   text-align: center;

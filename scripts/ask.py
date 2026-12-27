@@ -23,6 +23,20 @@ FACT_RE = re.compile(
     r"|\bTreasurer\s*(?:&|and)\s*Officer Acknowledg(?:e)?ment Form\b",
     re.I,
 )
+SOURCE_TITLES = {
+    "01-allocations-home": "Allocations Home",
+    "02-funding": "Funding",
+    "03-appeals": "Appeals",
+    "04-help-nights": "Help Nights",
+    "05-resources": "Resources",
+    "06-faqs": "Frequently Asked Questions",
+    "funding-guidelines": "Funding Guidelines",
+    "treasurer-training-fall-2026": "Fall 2026 Treasurer Training",
+    "budget-help-night-fall-2026": "Fall 2026 Budget Help Night",
+    "transparency-report-fall-2026": "Fall 2026 Transparency Report",
+    "special-events-authorization-act-2025": "Special Events Funding Authorization Act of 2025",
+    "rusa-constitution-oct-2020": "RUSA Constitution",
+}
 STOPWORDS = {
     "a", "an", "the", "is", "are", "do", "does", "i", "my", "for", "to", "of",
     "and", "or", "in", "on", "can", "be", "how", "what", "when", "why", "we",
@@ -109,13 +123,26 @@ def facts_copied(answer: str, hits: list[tuple[float, dict]]) -> bool:
     return all(fact in source_text for fact in answer_facts(answer))
 
 
+def cited_sources(answer: str, hits: list[tuple[float, dict]]) -> list[str]:
+    top = hits[0][0]
+    facts = answer_facts(answer)
+    titles = []
+    for score, chunk in hits:
+        close = score >= top - 0.1
+        supports = bool(facts) and any(fact in chunk["text"].lower() for fact in facts)
+        title = SOURCE_TITLES.get(chunk["source"], chunk["source"])
+        if (close or supports) and title not in titles:
+            titles.append(title)
+    return titles or [SOURCE_TITLES.get(hits[0][1]["source"], hits[0][1]["source"])]
+
+
 def answer_question(question: str) -> dict:
     hits = filter_hits(question, search(question, k=10))
     if not hits or hits[0][0] < MIN_SCORE:
-        return {"answer": UNSURE}
+        return {"answer": UNSURE, "sources": []}
     answer = ask_model(question, hits)
     if answer != UNSURE and not facts_copied(answer, hits):
         answer = ask_model(question, hits)
     if answer == UNSURE or not facts_copied(answer, hits):
-        return {"answer": UNSURE}
-    return {"answer": answer}
+        return {"answer": UNSURE, "sources": []}
+    return {"answer": answer, "sources": cited_sources(answer, hits)}
