@@ -8,6 +8,7 @@ import urllib.request
 API_URL = "http://127.0.0.1:8001/ask"
 UNSURE = "I'm unsure, feel free to email rusa.allocations@gmail.com."
 
+# Each case checks either required phrases or the unsure reply.
 CASES = [
     {
         "question": "What is SABO?",
@@ -96,6 +97,7 @@ def ask(question: str) -> dict:
 
 
 def check(case: dict, result: dict) -> list[str]:
+    # Off-topic questions must refuse. Club questions must keep the key facts and cite sources.
     answer = result.get("answer", "")
     sources = result.get("sources") or []
     errors = []

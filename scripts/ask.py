@@ -12,6 +12,7 @@ from index import search
 ROOT = Path(__file__).resolve().parents[1]
 MIN_SCORE = 0.35
 UNSURE = "I'm unsure, feel free to email rusa.allocations@gmail.com."
+# Dates, links, emails, times, and form names must be copied from the sources.
 FACT_RE = re.compile(
     r"https?://[^\s)>\"]+"
     r"|[\w.+-]+@[\w.-]+\.\w+"
@@ -56,6 +57,7 @@ Write only the answer. Do not add notes, lists, or a Sources line.
 
 
 def load_env() -> None:
+    # FastAPI does not load .env by itself, so read the local file here.
     env_path = ROOT / ".env"
     if not env_path.exists():
         return
@@ -74,6 +76,7 @@ def keywords(text: str) -> set[str]:
 
 
 def filter_hits(question: str, hits: list[tuple[float, dict]]) -> list[tuple[float, dict]]:
+    # Drop weak matches, then prefer website pages and Funding Guidelines when they score well.
     query_words = keywords(question)
     kept = [
         hit for i, hit in enumerate(hits)
@@ -119,8 +122,8 @@ def answer_facts(answer: str) -> list[str]:
 
 
 def facts_copied(answer: str, hits: list[tuple[float, dict]]) -> bool:
-    source_text = "\n".join(chunk["text"] for _score, chunk in hits).lower()
-    return all(fact in source_text for fact in answer_facts(answer))
+    source_text = "\n".join(chunk["text"] for _score, chunk in hits).lower().replace("&", "and")
+    return all(fact.replace("&", "and") in source_text for fact in answer_facts(answer))
 
 
 def cited_sources(answer: str, hits: list[tuple[float, dict]]) -> list[str]:
@@ -129,7 +132,8 @@ def cited_sources(answer: str, hits: list[tuple[float, dict]]) -> list[str]:
     titles = []
     for score, chunk in hits:
         close = score >= top - 0.1
-        supports = bool(facts) and any(fact in chunk["text"].lower() for fact in facts)
+        chunk_text = chunk["text"].lower().replace("&", "and")
+        supports = bool(facts) and any(fact.replace("&", "and") in chunk_text for fact in facts)
         title = SOURCE_TITLES.get(chunk["source"], chunk["source"])
         if (close or supports) and title not in titles:
             titles.append(title)
@@ -137,6 +141,7 @@ def cited_sources(answer: str, hits: list[tuple[float, dict]]) -> list[str]:
 
 
 def answer_question(question: str) -> dict:
+    # Search first. If nothing is close enough, skip Gemini and say unsure.
     hits = filter_hits(question, search(question, k=10))
     if not hits or hits[0][0] < MIN_SCORE:
         return {"answer": UNSURE, "sources": []}

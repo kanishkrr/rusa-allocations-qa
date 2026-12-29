@@ -7,6 +7,7 @@ body {
   font-family: "Times New Roman", Times, serif;
 }
 
+/* Keep the question box centered and the footer at the bottom. */
 #root {
   min-height: 100vh;
   display: flex;

@@ -17,6 +17,7 @@ EXTRACTED_DIR = ROOT / "sources" / "extracted"
 WEBSITE_DIR = RAW_DIR / "website"
 CHUNKS_PATH = ROOT / "sources" / "chunks.jsonl"
 
+# Special Events Report is omitted because it contains club contact emails.
 PDFS = {
     "FundingGuidelines (1).pdf": "funding-guidelines.txt",
     "Updated Fall 2026 Treasurer Training Presentation .pdf": "treasurer-training-fall-2026.txt",
@@ -51,6 +52,7 @@ def chunk_sources() -> None:
         parts = re.split(r"--- page (\d+) ---\n?", path.read_text(encoding="utf-8"))
         for i in range(1, len(parts), 2):
             page_text = parts[i + 1]
+            # Keep only constitution pages that mention allocations.
             if path.stem == "rusa-constitution-oct-2020" and "allocation" not in page_text.lower():
                 continue
             add_chunk(chunks, path.stem, f"page {parts[i]}", page_text)

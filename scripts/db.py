@@ -4,11 +4,10 @@ import os
 
 import psycopg
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql:///rusa_allocations")
-
 
 def connect():
-    return psycopg.connect(DATABASE_URL)
+    # Read the URL at connect time so .env can load before the first query.
+    return psycopg.connect(os.getenv("DATABASE_URL", "postgresql:///rusa_allocations"))
 
 
 def setup() -> None:

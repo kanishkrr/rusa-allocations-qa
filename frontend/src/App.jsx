@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// Local FastAPI server. Override with VITE_API_URL if the API moves.
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 
 export default function App() {
@@ -26,7 +27,7 @@ export default function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not get an answer.");
       setAnswer(data.answer);
-      setSources(data.sources || []);
+      setSources(data.sources || []); // Source titles returned with the answer.
     } catch (err) {
       setError(err.message);
     } finally {

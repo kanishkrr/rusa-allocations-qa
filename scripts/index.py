@@ -12,6 +12,7 @@ INDEX_DIR = ROOT / "sources" / "index"
 EMBEDDINGS_PATH = INDEX_DIR / "embeddings.npy"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
+# Cache these so each question does not reload the model or index.
 _chunks: list[dict] | None = None
 _embeddings = None
 _model: SentenceTransformer | None = None
@@ -53,6 +54,7 @@ def search(query: str, k: int = 5) -> list[tuple[float, dict]]:
     embeddings = load_embeddings()
     model = load_model()
     query_vec = model.encode([query], normalize_embeddings=True)[0]
+    # Embeddings are normalized, so the dot product is cosine similarity.
     scores = embeddings @ query_vec
     top = np.argsort(scores)[::-1][:k]
     return [(float(scores[i]), chunks[i]) for i in top]
