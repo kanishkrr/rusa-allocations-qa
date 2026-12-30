@@ -49,6 +49,12 @@ def build_index() -> None:
     print(f"indexed {len(chunks)} chunks -> {EMBEDDINGS_PATH.relative_to(ROOT)}")
 
 
+def ensure_index() -> None:
+    # embeddings.npy is gitignored, so a new host rebuilds it from chunks.jsonl.
+    if not EMBEDDINGS_PATH.exists():
+        build_index()
+
+
 def search(query: str, k: int = 5) -> list[tuple[float, dict]]:
     chunks = load_chunks()
     embeddings = load_embeddings()

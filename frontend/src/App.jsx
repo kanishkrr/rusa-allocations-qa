@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-// Local FastAPI server. Override with VITE_API_URL if the API moves.
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
+// Local Vite talks to FastAPI on 8001. A production build uses the same host.
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://127.0.0.1:8001" : "");
 const URL_RE = /(https?:\/\/[^\s]+)/g;
 
 // Turn bare URLs in the model answer into clickable links.
