@@ -91,7 +91,18 @@ button:disabled { opacity: 0.7; cursor: default; }
   animation: fade-in 0.7s ease;
 }
 
-.answer p { text-align: left; }
+.answer p {
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.answer a {
+  color: #1a0dab;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .sources {
   margin: 14px 0 0;
   color: #666;

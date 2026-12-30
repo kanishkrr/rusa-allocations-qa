@@ -2,6 +2,29 @@ import { useState } from "react";
 
 // Local FastAPI server. Override with VITE_API_URL if the API moves.
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
+const URL_RE = /(https?:\/\/[^\s]+)/g;
+
+// Turn bare URLs in the model answer into clickable links.
+function AnswerText({ text }) {
+  const parts = text.split(URL_RE);
+  return (
+    <p>
+      {parts.map((part, index) => {
+        if (!/^https?:\/\//.test(part)) return part;
+        const href = part.replace(/[.,;:!?)]+$/, "");
+        const trailing = part.slice(href.length);
+        return (
+          <span key={index}>
+            <a href={href} target="_blank" rel="noreferrer">
+              {href}
+            </a>
+            {trailing}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
 
 export default function App() {
   const [question, setQuestion] = useState("");
@@ -56,7 +79,7 @@ export default function App() {
         {answer && (
           <section className="answer">
             <h2>Answer:</h2>
-            <p>{answer}</p>
+            <AnswerText text={answer} />
             {sources.length > 0 && (
               <p className="sources">Sources: {sources.join(" · ")}</p>
             )}
