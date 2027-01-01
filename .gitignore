@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
-sources/index/
+sources/index/*
+!sources/index/embeddings.npy
 node_modules/
 frontend/dist/
 

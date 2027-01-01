@@ -50,7 +50,7 @@ def build_index() -> None:
 
 
 def ensure_index() -> None:
-    # embeddings.npy is gitignored, so a new host rebuilds it from chunks.jsonl.
+    # The shipped embeddings file is the normal path. Rebuild only if it is missing.
     if not EMBEDDINGS_PATH.exists():
         build_index()
 
